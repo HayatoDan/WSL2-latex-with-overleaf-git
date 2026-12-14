@@ -1,0 +1,65 @@
+# Development Tasks
+
+## Objective
+
+Standalone Docker-based LaTeX environment
+with offline support.
+
+既存の論文執筆環境を維持しながら，
+Dev Container に依存しない LaTeX 環境を開発する．
+
+## Development environment
+
+- Branch: feature/standalone-docker
+- Worktree: astex-next
+- Production environment: existing astex environment
+
+## Status
+
+| ID  | Task                   | Status  | Dependency |
+|-----|------------------------|---------|------------|
+| 000 | Environment Isolation  | Ready   | -          |
+| 001 | Architecture Design    | Planned | 000        |
+| 002 | Docker Backend PoC     | Planned | 001        |
+| 003 | VS Code Integration    | Planned | 002        |
+| 004 | Project Management     | Planned | 003        |
+| 005 | Offline Workflow       | Planned | 004        |
+| 006 | Project Migration      | Planned | 004, 005   |
+| 007 | Integration Test       | Planned | 003-006    |
+| 008 | Release Preparation    | Planned | 007        |
+| 009 | Production Migration   | Planned | 008        |
+
+## Status definitions
+
+- Planned: 未着手・詳細未確定
+- Ready: 実行可能
+- In Progress: 作業中
+- Blocked: 問題により停止
+- Review: ユーザーによる確認待ち
+- Done: 完了
+
+## Task files
+
+tasks/NNN_task_name.md
+
+## Reports
+
+tasks/reports/NNN_task_name.md
+
+## Workflow
+
+1. ユーザーがタスクを指定する．
+2. Codex が AGENTS.md とタスク指示書を確認する．
+3. Codex が指定されたタスクを実行する．
+4. Codex が作業報告書を作成する．
+5. Codex が本ファイルの進捗を更新する．
+6. ユーザーが成果物を確認する．
+7. 必要に応じて修正する．
+8. 次のタスクに進む．
+
+## Notes
+
+- Task 002 以降の構成は暫定案である．
+- Task 001 の設計結果に応じて見直す．
+- Task 008 までは既存の論文執筆環境を変更しない．
+- Task 009 はユーザーによる明示的な承認を必須とする．
