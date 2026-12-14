@@ -18,7 +18,8 @@ Dev Container に依存しない LaTeX 環境を開発する．
 
 | ID  | Task                   | Status  | Dependency |
 |-----|------------------------|---------|------------|
-| 000 | Environment Isolation  | Ready   | -          |
+| 000 | Environment Isolation  | Review  | -          |
+| 000a | Public Report Sanitization | Review | 000 |
 | 001 | Architecture Design    | Planned | 000        |
 | 002 | Docker Backend PoC     | Planned | 001        |
 | 003 | VS Code Integration    | Planned | 002        |
