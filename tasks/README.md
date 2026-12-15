@@ -21,8 +21,8 @@ Dev Container に依存しない LaTeX 環境を開発する．
 | 000 | Environment Isolation  | Done    | -          |
 | 000a | Public Report Sanitization | Done | 000 |
 | 001 | Architecture Design    | Done    | 000        |
-| 002 | Docker Backend PoC     | Review  | 001        |
-| 003 | VS Code Integration    | Planned | 002        |
+| 002 | Docker Backend PoC     | Done    | 001        |
+| 003 | VS Code Integration and Minimal Architecture Selection | Review | 002        |
 | 004 | Project Management     | Planned | 003        |
 | 005 | Offline Workflow       | Planned | 004        |
 | 006 | Project Migration      | Planned | 004, 005   |

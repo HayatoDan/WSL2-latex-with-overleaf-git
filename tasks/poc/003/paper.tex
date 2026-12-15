@@ -1,0 +1,19 @@
+%ENGINE%
+\usepackage{makeidx}
+\makeindex
+\begin{document}
+%BEGIN%
+\section{Synthetic study}
+First source marker.
+\input{parts/detail}
+\input{parts/other/detail}
+\input{\detokenize{parts/日本語 (sample).tex}}
+\includegraphics[width=.25\linewidth]{../plot.png}
+A printed citation \cite{example}.
+\index{Sample index entry}
+\input{chapters}
+\bibliographystyle{plain}
+\bibliography{refs}
+\printindex
+%END%
+\end{document}

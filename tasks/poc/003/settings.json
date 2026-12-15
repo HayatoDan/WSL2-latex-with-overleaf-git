@@ -1,0 +1,28 @@
+{
+    "update.mode": "none",
+    "extensions.autoCheckUpdates": false,
+    "extensions.autoUpdate": false,
+    "telemetry.telemetryLevel": "off",
+    "workbench.startupEditor": "none",
+    "window.restoreWindows": "none",
+    "git.autofetch": false,
+    "git.autoRepositoryDetection": false,
+    "security.allowedUNCHosts": ["wsl.localhost", "wsl$"],
+    "latex-workshop.docker.enabled": false,
+    "latex-workshop.latex.autoBuild.run": "onSave",
+    "latex-workshop.latex.autoBuild.cleanAndRetry.enabled": false,
+    "latex-workshop.latex.build.enableMagicComments": false,
+    "latex-workshop.latex.outDir": "build",
+    "latex-workshop.view.pdf.viewer": "tab",
+    "latex-workshop.latex.recipe.default": "first",
+    "latex-workshop.latex.recipes": [
+        {"name": "latexmk (WSL Docker)", "tools": ["latexmk-wsl"]}
+    ],
+    "latex-workshop.latex.tools": [
+        {
+            "name": "latexmk-wsl",
+            "command": "wsl.exe",
+            "args": ["--distribution", "<distro>", "--exec", "/usr/bin/python3", "<wrapper-path>", "%WORKSPACE_FOLDER%", "%DOC_EXT_W32%"]
+        }
+    ]
+}
