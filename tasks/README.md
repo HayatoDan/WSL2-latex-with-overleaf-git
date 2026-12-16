@@ -23,8 +23,8 @@ Dev Container に依存しない LaTeX 環境を開発する．
 | 001 | Architecture Design    | Done    | 000        |
 | 002 | Docker Backend PoC     | Done    | 001        |
 | 003 | VS Code Integration and Minimal Architecture Selection | Done | 002        |
-| 004 | Standalone Compile Wrapper | Review | 003        |
-| 005 | Offline Workflow       | Planned | 004        |
+| 004 | Standalone Compile Wrapper | Done | 003        |
+| 005 | Offline Workflow       | Review | 004        |
 | 006 | Project Migration      | Planned | 004, 005   |
 | 007 | Integration Test       | Planned | 003-006    |
 | 008 | Release Preparation    | Planned | 007        |

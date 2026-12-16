@@ -3,6 +3,7 @@ import gzip
 import importlib.util
 from pathlib import Path
 import re
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -23,9 +24,16 @@ class LatexBuildTests(unittest.TestCase):
 
     def test_image_must_be_pinned_before_docker_is_called(self):
         with patch.object(wrapper.os, "getuid", return_value=1000), patch.object(wrapper, "compile_project") as compile:
-            with self.assertRaisesRegex(ValueError, "pinned"):
+            with self.assertRaisesRegex(ValueError, "repository digest"):
                 wrapper.build("texlive/texlive:latest", Path("/some/project"), Path("/some/project/main.tex"))
         compile.assert_not_called()
+
+    def test_docker_failure_distinguishes_engine_from_image(self):
+        for engine_status, expected in ((1, "Docker Engine is unavailable"), (0, "pinned image is unavailable")):
+            results = [subprocess.CompletedProcess([], 1), subprocess.CompletedProcess([], engine_status)]
+            with self.subTest(engine_status=engine_status), patch.object(wrapper.subprocess, "run", side_effect=results):
+                with self.assertRaisesRegex(ValueError, expected):
+                    wrapper.compile_project("sha256:" + "0" * 64, Path("/project"), Path("/project/main.tex"))
 
     def test_document_must_be_inside_open_folder(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(wrapper.os, "getuid", return_value=1000):

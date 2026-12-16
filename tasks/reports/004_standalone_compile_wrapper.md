@@ -1,6 +1,6 @@
 # Task 004 — コンパイル用ラッパーの実装と検証
 
-**Review。** 4エンジンでのビルドと、pdfLaTeX・upLaTeX の保存時ビルド、PDF 更新通知、双方向 SyncTeX、エラー修正と中断後の復旧を検証した。
+**Done。** 4エンジンでのビルドと、pdfLaTeX・upLaTeX の保存時ビルド、PDF 更新通知、双方向 SyncTeX、エラー修正と中断後の復旧を検証した。
 
 Windows NTFS に置いたプロジェクトを Windows 版 VS Code で開き、LaTeX Workshop のユーザー設定から WSL2 上の Docker Engine にコンパイルを渡す。Git には Git for Windows を使う。Task 003 の採用構成に従い、実装は [ビルドラッパー](../../bin/latex-build.py) と [ユーザー設定例](../../templates/vscode/latex-workshop.json) に限定した。
 

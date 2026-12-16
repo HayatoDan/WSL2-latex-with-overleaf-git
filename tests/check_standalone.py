@@ -156,7 +156,7 @@ def main(extension_version):
         interruption_and_parallel_build(image, projects)
         missing = subprocess.run(invoke("texlive/texlive@sha256:" + "0" * 64, projects["platex"]),
                                  capture_output=True, timeout=20)
-        assert missing.returncode == 2 and b"local Docker Engine or pinned image is unavailable" in missing.stderr
+        assert missing.returncode == 2 and b"pinned image is unavailable locally" in missing.stderr
         for engine in ("platex", "lualatex"):
             project = projects[engine]
             subprocess.run(invoke(image, project), check=True, stdout=subprocess.DEVNULL, timeout=75)

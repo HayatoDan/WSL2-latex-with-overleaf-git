@@ -104,8 +104,8 @@ def run_container(command):
 def build(image, folder, root):
     if os.getuid() == 0:
         raise ValueError("run the recipe as a regular WSL user")
-    if not re.fullmatch(r"[a-z0-9][a-z0-9._/:\-]*@sha256:[a-f0-9]{64}", image):
-        raise ValueError("specify a local image pinned by repository digest")
+    if not re.fullmatch(r"(?:[a-z0-9][a-z0-9._/:\-]*@)?sha256:[a-f0-9]{64}", image):
+        raise ValueError("specify a repository digest or full local image ID")
     if not folder.is_dir() or root.suffix.lower() != ".tex" or not root.is_file() or not root.is_relative_to(folder):
         raise ValueError("the root TeX file must be inside the open project folder")
 
@@ -124,10 +124,20 @@ def build(image, folder, root):
 
 
 def compile_project(image, folder, root):
-    info = subprocess.run(DOCKER + ["image", "inspect", "--format", "{{json .Config.Volumes}}", image],
-                          capture_output=True, text=True, timeout=15)
+    try:
+        info = subprocess.run(DOCKER + ["image", "inspect", "--format", "{{json .Config.Volumes}}", image],
+                              capture_output=True, text=True, timeout=15)
+    except subprocess.TimeoutExpired as error:
+        raise ValueError("local Docker Engine did not respond") from error
     if info.returncode:
-        raise ValueError("the local Docker Engine or pinned image is unavailable")
+        try:
+            engine = subprocess.run(DOCKER + ["info", "--format", "{{.ServerVersion}}"],
+                                    capture_output=True, text=True, timeout=5)
+        except subprocess.TimeoutExpired as error:
+            raise ValueError("local Docker Engine did not respond") from error
+        if engine.returncode:
+            raise ValueError("local Docker Engine is unavailable; check the service and socket access")
+        raise ValueError("pinned image is unavailable locally; restore it before rebuilding")
     if json.loads(info.stdout):
         raise ValueError("the pinned image declares Docker volumes")
 
@@ -176,7 +186,7 @@ def compile_project(image, folder, root):
 
 def main():
     if len(sys.argv) != 4:
-        print("Usage: latex-build.py IMAGE@DIGEST PROJECT_FOLDER ROOT_TEX", file=sys.stderr)
+        print("Usage: latex-build.py IMAGE@DIGEST_OR_IMAGE_ID PROJECT_FOLDER ROOT_TEX", file=sys.stderr)
         return 2
     try:
         image, project, document = sys.argv[1:]
