@@ -2,6 +2,20 @@
 
 WSL2 + Docker + VS Code + Git を用いた LaTeX 執筆環境。
 
+## Windows NTFS 上で編集する採用構成
+
+プロジェクトは Windows のローカル NTFS に置き、Windows 版 VS Code と LaTeX Workshop で編集・閲覧する。Git は Git for Windows で操作し、コンパイルには WSL2 上の Docker Engine と取得済みの TeX Live イメージを使う。Task 004 では開発環境でのみ検証する。
+
+1. 独立した NTFS 上の試験フォルダーを Windows 版 VS Code で開く。開くフォルダーは、ルート文書や参照する画像を含むプロジェクトのルートとする。
+2. 開発専用プロファイルのユーザー設定に [LaTeX Workshop の設定例](templates/vscode/latex-workshop.json) を取り込む。WSL ディストリビューション名、[ラッパー](bin/latex-build.py) の WSL 側の絶対パス、取得済みイメージのリポジトリダイジェストを指定する。ダイジェストは WSL で `docker image inspect --format '{{json .RepoDigests}}' texlive/texlive:latest` などにより確認できる。
+3. 既存の `latexmkrc` または `.latexmkrc` を使う。ルート文書の隣に設定があれば優先し、次にプロジェクトのルートを参照する。設定ファイルがない場合は pdfLaTeX を使う。ソースを保存するとルート文書の隣の `build/` に出力される。PDF は **LaTeX Workshop: View LaTeX PDF** で開く。
+
+ラッパーは固定済みのイメージを `--pull=never`、`--network none` で起動する。イメージがローカルにない場合はエラーを返す。Docker Engine へのアクセス権限を持つ一般 WSL ユーザーで実行する。ビルド失敗時は LaTeX Workshop の診断を確認する。残っている PDF が直前の保存を反映しているかはビルド成功後に確認できる。
+
+開発時の再現手順と確認結果は [Task 004 の報告書](tasks/reports/004_standalone_compile_wrapper.md) を参照。
+
+## 現行環境の手順
+
 各 LaTeX プロジェクトを Docker Dev Container 内で開くことで、ホスト側の TeX 環境に依存せず、再現可能な LaTeX 環境を構築する。
 
 GitHub 等の通常の Git repository、および Overleaf Git の双方に対応する。

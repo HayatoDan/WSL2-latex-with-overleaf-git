@@ -1,8 +1,8 @@
 # Task 003 — VS Code 統合と最小構成の評価
 
-**Review。両配置の GUI 自動試験は合格。実際の画面操作を確認してから最終採用を判断する。**
+**Done。両配置の GUI 自動試験に合格し、NTFS で利用者による手動確認を完了した。**
 
-Windows NTFS のコンパイル性能は利用者が現時点で許容範囲と判断した。配置 B（Windows NTFS、Git for Windows、LaTeX Workshop のユーザー設定、最小限のビルドラッパー）を第一候補に維持する。配置 A（WSL2 の Linux FS と WSL Git）は GUI の比較対象とした。両配置ともユーザー設定の recipe から `wsl.exe` でラッパーを起動し、取得済み TeX Live で合成文書をビルドできた。
+Windows NTFS の性能は利用者が許容範囲と判断した。利用者による保存時ビルド、PDF 更新、SyncTeX の双方向ジャンプ、Problems からエラー行への遷移の手動確認で問題はなかった。Windows NTFS 上のプロジェクト、Git for Windows、Windows 版 VS Code と LaTeX Workshop、および WSL2 の Docker Engine でのコンパイルを正式採用する。LaTeX Workshop のユーザー設定から最小限のラッパーを呼ぶ。WSL2 の Linux FS と UNC は比較試験に用いた。
 
 - [タスク指示書](../003_vscode_integration.md)
 - [再現手順と GUI 試験](../poc/003/README.md)
@@ -15,7 +15,7 @@ Windows NTFS のコンパイル性能は利用者が現時点で許容範囲と�
 |---|---|
 | LaTeX Workshop の標準 Docker 機能 | 拡張の Windows 向け実装はカレントディレクトリをマウントに渡す。WSL Engine のパス変換、固定イメージ不在時の pull 禁止、network none、UID/GID、排他・中断処理を同梱実装だけで指定する設計を確認できなかった。静的比較 |
 | recipe → `wsl.exe` → Docker の直接実行 | 固定パス用の設定なら短くできる。任意フォルダーを開く構成では、Windows パス変換、root と cwd の分離、画像を含む読取専用の mount、出力用 mount、排他・片付けを recipe の引数だけに持たせると複雑になる。PoC の `wsl.exe` 呼び出しと静的比較から判断 |
-| recipe → `wsl.exe` → ラッパー | 第一候補。実 OS の `wsl.exe --distribution … --exec` からパス2個を渡し、NTFS ドライブと WSL UNC 変換を検証。両配置の VS Code から設定例のプレースホルダーを展開してビルド成功 |
+| recipe → `wsl.exe` → ラッパー | 採用。実 OS の `wsl.exe --distribution … --exec` からパス2個を渡し、NTFS ドライブと WSL UNC 変換を検証。両配置の VS Code から設定例のプレースホルダーを展開してビルド成功 |
 
 標準 Docker 機能は実験的な機能で、既定の同梱スクリプトに依存する。recipe には workspace と root 文書の値を別々の引数で渡す。設定例は `docker.enabled=false`、`onSave`、`build`、PDF viewer の `tab` を指定し、`%WORKSPACE_FOLDER%` と `%DOC_EXT_W32%` を展開する。Task 003 は単一フォルダーを対象とする。合成文書の子ファイルを保存すると `doc/main.tex` がビルドされた。プロジェクト固有設定の優先関係と multi-root の範囲解決は未検証。[LaTeX Workshop の Docker 機能](https://github.com/James-Yu/LaTeX-Workshop/wiki/Install#using-docker) · [recipe 仕様](https://github.com/James-Yu/LaTeX-Workshop/wiki/Compile) · [同梱 Windows スクリプト](https://github.com/James-Yu/LaTeX-Workshop/blob/v10.20.1/scripts/latexmk.bat)
 
@@ -53,7 +53,7 @@ A・B とも Bash を介さず `wsl.exe` から試験用 Python ラッパーを�
 - エラー試験では `-halt-on-error` 追加前にエラー時の PDF が直前のものから変化した。追加後は今回の子ファイルのエラーで以前の PDF を維持し、ラッパーは失敗したコンパイルの同期ファイルを削除した。エラーの位置やエンジンが異なる場合の PDF の保持は未検証。
 - WSL2 で失敗直後に修正を保存した際、LaTeX Workshop が既定の1,000 ms 間隔により自動ビルドを抑止した。専用プロファイルの `latex-workshop.latex.autoBuild.interval` を `0` に変更し、両配置で修正後のビルドと連続保存の最終文言を確認した。
 - `.fls` の作業ディレクトリは `PWD /work/doc`、入力は `./parts/detail.tex` や `../plot.png` だった。今回は子を保存してのルート判定と、子ファイルに紐づくログ診断を実機で確認した。依存ファイル全般の変更検出は未検証。
-- 実際の PDF の表示位置、Ctrl+クリックによる逆方向ジャンプ、Problems の項目をクリックしたときの遷移は手動確認待ち。自動試験は座標・エディタ位置・診断のファイルと行を確認した。複数ウィンドウと LaTeX Workshop の停止コマンドも未検証。[手動試験手順](../poc/003/README.md#gui-試験)
+- NTFS では、利用者が PDF の表示位置、Ctrl+クリックによる逆方向ジャンプ、Problems のクリックでエラー行に遷移することを確認した。自動試験は両配置で座標・エディタ位置・診断のファイルと行を確認した。複数ウィンドウと LaTeX Workshop の停止コマンドは本タスクで未検証。[手動試験手順](../poc/003/README.md#gui-試験)
 
 - コンパイルを開始する前に Docker への接続やイメージを確認するのはラッパー。起動や通常の編集に Git 認証の処理は組み込んでいない。NTFS 上のソースと PDF は Windows 側に残るため、WSL が利用できない状況でも読む構成をとれる。共有ホストの停止や回線切断を伴う試験はせず、VS Code の更新通知、実際の WSL 不可・Docker 不可時の PDF タブは未検証。
 
@@ -87,7 +87,7 @@ Task 002 の参考値は WSL 内の1行変更で 0.499 秒、無処理 run が 0
 
 B は Windows のファイル操作、ローカル VS Code、Git for Windows が同一のファイル空間にある。日常利用でファイル一覧と編集を一つの環境にまとめやすく、WSL をコンパイル時のみに使える。GitHub、Overleaf は既存の同期先を正として明示操作で同期する案。今回確認したのは remote なしでのローカル Git。認証、GitHub と Overleaf の実同期、VS Code の Source Control、大小文字のみが異なる名前、symlink と実行ビットは未検証。LF を保つ方針をプロジェクト属性で確認し、既存の作業ツリーに Windows Git と WSL Git を混用しない。認証は本人の利用する Git for Windows の credential 管理に委ね、ラッパーは扱わない。
 
-A は既存の Linux 権限と Git 環境を維持し、合成論文の比較で速かった。UNC 経由でもローカル拡張で root を解決し、子ファイルの保存でビルドできた。同期は WSL Git に統一する。既存プロジェクトを動かす判断は保存時間と GUI の合格後とし、未送信コミット、未追跡の原稿、rc、イメージの固定値を含むバックアップと復元を合成文書で先に試す。
+A は既存の Linux 権限と Git 環境を維持し、合成論文の比較で速かった。UNC 経由でもローカル拡張で root を解決し、子ファイルの保存でビルドできた。同期は WSL Git に統一する。既存プロジェクトの移行は別タスクで扱い、未送信コミット、未追跡の原稿、rc、イメージの固定値を含むバックアップと復元を合成文書で先に試す。
 
 | 既存機能 | 標準機能・最小実装での扱い |
 |---|---|
@@ -98,13 +98,13 @@ A は既存の Linux 権限と Git 環境を維持し、合成論文の比較で
 | TeX Live の管理 | ローカルで検証した default digest を一つ設定。必要な場合だけプロジェクト単位の固定値。取得と更新は明示操作で行い、動作確認後に切り替える。前の固定値を復旧に使う |
 | LaTeX Workshop の設定 | ユーザーの recipe を一度設定する案。フォルダー固有の設定による上書きがある場合だけ調整。論文に共通設定ファイルを必須にしない |
 
-案1の既存 CLI 維持は従来の管理を慣れた操作で続けられるが保守範囲が広い。案2のセットアップ・設定管理と最小ラッパーへの転換を推奨候補とする。案3のラッパーなしは、設定だけでパス・隔離・再現性・中断を満たす具体案が確認できていない。最終決定後は同時に A/B 両系統を保守する必要性も再評価する。
+案1の既存 CLI 維持は従来の管理を慣れた操作で続けられるが保守範囲が広い。案2のセットアップ・設定管理と最小ラッパーへの転換を採用する。案3のラッパーなしは、設定だけでパス・隔離・再現性・中断を満たす具体案が確認できていない。Task 004 の検証対象は採用した Windows NTFS 構成とする。
 
 ## 後続タスクの見直し案
 
 | タスク | 案 |
 |---|---|
-| 004 | GUI の未検証事項と採否を確定し、採用する構成の最小ラッパー・設定テンプレートを仕上げる。独自プロジェクト管理の再実装は案2なら廃止 |
+| 004 | Windows NTFS 構成の最小ラッパーと設定テンプレートを実装し、合成文書で検証する |
 | 005 | 取得・固定・更新・復旧と通信不良時の執筆をまとめて検証 |
 | 006 | 合成データで旧プロジェクトのバックアップ・コピー・設定引継ぎ・復旧を練習。移行が不要な場合は復旧手順を007に統合 |
 | 007〜009 | ユーザー操作を含む総合回帰、配布と復旧手順、別途承認を得た移行の順を維持 |

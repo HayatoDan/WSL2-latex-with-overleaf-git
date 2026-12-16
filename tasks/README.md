@@ -22,8 +22,8 @@ Dev Container に依存しない LaTeX 環境を開発する．
 | 000a | Public Report Sanitization | Done | 000 |
 | 001 | Architecture Design    | Done    | 000        |
 | 002 | Docker Backend PoC     | Done    | 001        |
-| 003 | VS Code Integration and Minimal Architecture Selection | Review | 002        |
-| 004 | Project Management     | Planned | 003        |
+| 003 | VS Code Integration and Minimal Architecture Selection | Done | 002        |
+| 004 | Standalone Compile Wrapper | Review | 003        |
 | 005 | Offline Workflow       | Planned | 004        |
 | 006 | Project Migration      | Planned | 004, 005   |
 | 007 | Integration Test       | Planned | 003-006    |
@@ -60,7 +60,6 @@ tasks/reports/NNN_task_name.md
 
 ## Notes
 
-- Task 002 以降の構成は暫定案である．
-- Task 001 の設計結果に応じて見直す．
+- Task 003 で Windows NTFS，Git for Windows，Windows 版 VS Code と LaTeX Workshop，WSL2＋Docker によるコンパイルを正式採用した．
 - Task 008 までは既存の論文執筆環境を変更しない．
 - Task 009 はユーザーによる明示的な承認を必須とする．

@@ -1,0 +1,24 @@
+{
+    "latex-workshop.docker.enabled": false,
+    "latex-workshop.latex.autoBuild.run": "onSave",
+    "latex-workshop.latex.autoBuild.interval": 0,
+    "latex-workshop.latex.autoBuild.cleanAndRetry.enabled": false,
+    "latex-workshop.latex.build.enableMagicComments": false,
+    "latex-workshop.latex.outDir": "%DIR%/build",
+    "latex-workshop.view.pdf.viewer": "tab",
+    "latex-workshop.latex.recipe.default": "first",
+    "latex-workshop.latex.recipes": [
+        {"name": "latexmk (WSL Docker)", "tools": ["latexmk-wsl"]}
+    ],
+    "latex-workshop.latex.tools": [
+        {
+            "name": "latexmk-wsl",
+            "command": "wsl.exe",
+            "args": [
+                "--distribution", "<WSL distribution>", "--exec", "/usr/bin/python3",
+                "<WSL path to bin/latex-build.py>", "texlive/texlive@sha256:<digest>",
+                "%WORKSPACE_FOLDER%", "%DOC_EXT_W32%"
+            ]
+        }
+    ]
+}
