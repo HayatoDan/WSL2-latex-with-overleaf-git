@@ -1,5 +1,6 @@
 """Isolated Task 003 recipe. Arguments are the workspace folder and root TeX file."""
 import fcntl
+import gzip
 import json
 import os
 from pathlib import Path
@@ -35,6 +36,33 @@ def local(value):
     return path
 
 
+def publish_synctex(sync, cwd):
+    if not sync.is_file():
+        return
+    pdf_dir = os.fsencode(cwd / "build")
+    source = gzip.decompress(sync.read_bytes())
+    content = bytearray()
+    anchor = 0
+    for line in source.splitlines(keepends=True):
+        if re.fullmatch(rb"![0-9]+\n", line):
+            offset = len(content) - anchor
+            anchor = len(content)
+            line = f"!{offset}\n".encode("ascii")
+        else:
+            match = re.fullmatch(rb"(Input:[0-9]+:)(/work/[^\n]+)\n", line)
+            if match:
+                path = os.path.normpath(match[2])
+                if path.startswith(b"/work/"):
+                    # Keep the engine's original filename encoding.
+                    line = match[1] + os.path.relpath(path, pdf_dir) + b"\n"
+        content.extend(line)
+    if content != source:
+        with tempfile.TemporaryDirectory(dir=sync.parent) as tmp:
+            updated = Path(tmp) / sync.name
+            updated.write_bytes(gzip.compress(content))
+            updated.replace(sync)
+
+
 def build(folder, root, pdf_text=False):
     config = json.loads((STATE / "session.json").read_text())
     if STATE.resolve() != STATE or not re.fullmatch("[a-f0-9]{32}", config["id"]):
@@ -61,13 +89,15 @@ def build(folder, root, pdf_text=False):
         if info.returncode or info.stdout.strip() not in ("null", "{}"):
             fail("local engine or fixed image unavailable, or image declares volumes")
         cwd = Path("/work") / root.parent.relative_to(folder)
+        sync = output / (root.stem + ".synctex.gz")
         args = ["latexmk"]
         if root.parent != folder and not any((root.parent / rc).exists() for rc in ("latexmkrc", ".latexmkrc")):
             for rc in ("latexmkrc", ".latexmkrc"):
                 if (folder / rc).is_file():
                     args += ["-r", "/work/" + rc]
                     break
-        args += ["-synctex=1", "-interaction=nonstopmode", "-file-line-error", "-outdir=build", "./" + root.name]
+        args += ["-synctex=1", "-interaction=nonstopmode", "-halt-on-error", "-file-line-error",
+                 "-outdir=build", "./" + root.name]
         if pdf_text:
             args = ["gs", "-q", "-dSAFER", "-dBATCH", "-dNOPAUSE", "-sDEVICE=txtwrite",
                     "-sOutputFile=-", "./build/" + root.stem + ".pdf"]
@@ -102,6 +132,11 @@ def build(folder, root, pdf_text=False):
                         break
                 time.sleep(.02)
             result = proc.wait()
+            if not pdf_text:
+                if result or interrupted:
+                    sync.unlink(missing_ok=True)
+                else:
+                    publish_synctex(sync, cwd)
             if interrupted:
                 fail("interrupted", 128 + interrupted[0])
             if result:

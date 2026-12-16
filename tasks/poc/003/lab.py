@@ -55,7 +55,7 @@ def image_png():
             + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
 
 
-def fixture(folder, engine):
+def fixture(folder, engine, gui=False):
     folder.mkdir()
     shutil.copyfile(REPO / "templates/latexmkrc" / engine, folder / "latexmkrc")
     if folder.name == "minimal":
@@ -67,10 +67,14 @@ def fixture(folder, engine):
     template = (HERE / "paper.tex").read_text()
     for key, value in zip(("%ENGINE%", "%BEGIN%", "%END%"), ENGINES[engine]):
         template = template.replace(key, value)
+    if gui:
+        template = template.replace("First source marker.\n", "First source marker.\n\n")
     (doc / "main.tex").write_text(template)
     for name, body in [("detail", "Alpha child marker."), ("other/detail", "Beta child marker."),
                        ("日本語 (sample)", "日本語の本文。 Gamma marker.")]:
         parent = "../../" if "/" in name else "../"
+        if gui:
+            body += r"\par"  # Give each reverse-SyncTeX target its own PDF line.
         (doc / "parts" / (name + ".tex")).write_text(f"% !TeX root = {parent}main.tex\n{body}\n")
     shutil.copyfile(HERE.parent / "002/fixture/refs.bib", doc / "refs.bib")
     paragraph = ("The experiment compares two layouts using identical local data. "
@@ -157,6 +161,8 @@ def launch(windows, folder, test=False):
             print(report.read_text())
         else:
             sys.exit("VS Code test runner did not produce a report. Inspect the private launch log.")
+        if result.returncode:
+            sys.exit(result.returncode)
     else:
         subprocess.run([*args, win(folder)], cwd=windows, check=True, env=env)
 
@@ -241,7 +247,7 @@ def main():
     else:
         folder = bases[options.side == "B"] / "Editor 日本語 (sample)"
         if not folder.exists():
-            fixture(folder, "pdflatex")
+            fixture(folder, "pdflatex", gui=True)
         launch(windows, folder, options.action == "test")
 
 

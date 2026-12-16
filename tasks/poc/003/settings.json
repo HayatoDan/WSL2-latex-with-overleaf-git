@@ -10,6 +10,7 @@
     "security.allowedUNCHosts": ["wsl.localhost", "wsl$"],
     "latex-workshop.docker.enabled": false,
     "latex-workshop.latex.autoBuild.run": "onSave",
+    "latex-workshop.latex.autoBuild.interval": 0,
     "latex-workshop.latex.autoBuild.cleanAndRetry.enabled": false,
     "latex-workshop.latex.build.enableMagicComments": false,
     "latex-workshop.latex.outDir": "build",

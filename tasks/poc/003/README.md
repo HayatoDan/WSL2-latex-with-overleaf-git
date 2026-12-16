@@ -14,19 +14,19 @@ python3 -B tasks/poc/003/check.py
 
 ## GUI 試験
 
-Windows 版 VS Code の更新が完了してから、A・B を順に試す。自動試験は VS Code のテストランナーで既存拡張を開き、手動ビルド、子ファイル保存、PDF タブの再読込通知、SyncTeX の照合、問題パネル用の診断を観測する。拡張の内部 API に依存する試験なので、対象版が変わった場合は手動項目も使う。実際のキーボード・マウス操作は下の手順で確認する。
+Windows 版 VS Code を B（NTFS）、A（WSL2）の順に試す。準備済みのセッションで GUI だけを再試験する場合は以下のコマンドから始める。自動試験は VS Code のテストランナーで既存拡張を開き、手動ビルド、子ファイル保存、PDF タブの再読込通知、SyncTeX の照合と逆方向のエディタ位置、問題パネル用の診断を観測する。拡張の内部 API に依存する試験なので、対象版が変わった場合は手動項目も使う。実際のキーボード・マウス操作は下の手順で確認する。
 
 ```bash
-python3 -B tasks/poc/003/lab.py test --side A
 python3 -B tasks/poc/003/lab.py test --side B
+python3 -B tasks/poc/003/lab.py test --side A
 ```
 
-`launch-<side>.log` と `integration-result-<side>.json` は Windows の試験領域に出る。起動ログに更新待ちが出て結果 JSON がなければ、拡張の試験は未実行。共有のアップデーターは通常の手順で完了させる。自動試験が途中で失敗した場合は、該当項目を以下で再確認する。
+`launch-<side>.log` と `integration-result-<side>.json` は Windows の試験領域に出る。起動ログに更新待ちが出て結果 JSON がなければ、拡張の試験は未実行。試験ウィンドウを手動で開く場合は以下を実行する。すでに開いている場合はそのウィンドウで操作する。
 
 ```bash
-python3 -B tasks/poc/003/lab.py open --side A
-# A の試験ウィンドウを閉じた後、構成 B を開く
 python3 -B tasks/poc/003/lab.py open --side B
+# B の確認後、同じ操作を A で比較する
+python3 -B tasks/poc/003/lab.py open --side A
 ```
 
 | 操作 | 期待する結果と確認方法 |
@@ -35,7 +35,7 @@ python3 -B tasks/poc/003/lab.py open --side B
 | LaTeX Workshop の Build LaTeX project と View LaTeX PDF を実行 | `doc/build/main.pdf` が PDF タブに開く。LaTeX Workshop の出力では root が `doc/main.tex`、選択された recipe は WSL Docker。認証・Git 同期の要求がない |
 | 子ファイルの文言を変更して保存し、続けて別の文言で保存 | PDF が最終保存の文言に更新される。別の試験フォルダーも専用ウィンドウで開き、それぞれの `build/` を確認する。出力チャネルに重複ビルドや他方の root が出ない |
 | 子ファイルから SyncTeX from cursor。PDF タブで Ctrl+クリック | ソース→PDF→元のファイル・行に戻る。 `parts/other/detail.tex` と `parts/日本語 (sample).tex` でも試し、同名ファイルを区別する。再ビルド後も実施 |
-| 子ファイルの本文行に `\\UndefinedTask003` を挿入して保存 | Problems とコンパイラログにエラー。クリックした先が同じ子ファイルの行。PDF タブに残る旧内容と失敗を区別し、古い SyncTeX を使えるかを記録する。誤りを直した後に新しい PDF と診断の解消を確認 |
+| 子ファイルの本文行の先頭に `\UndefinedTask003 ` を挿入して保存 | Problems とコンパイラログにエラー。クリックした先が同じ子ファイルの2行目。失敗後は古い SyncTeX が使えず、誤りを直して保存すると診断が消え、PDF と SyncTeX が更新される |
 | ビルド中に Terminate current compilation を実行 | 試験用の該当コンテナが終了し、再保存でビルドが可能。操作時間が必要なら合成プロジェクト直下の `latexmkrc` の末尾だけに `sleep 15;` を一時追加し、試験後にその行を戻す |
 
 GUI 性能は保存、LaTeX Workshop のビルド開始・終了、PDF の更新を一つの時計で観測する。動画のフレームや拡張のイベント時刻を使い、可能なら各配置で同じ編集を予熱後20回記録する。無変更時は PDF 更新不要の結果を別に記す。この試験と CLI の性能表は別の測定である。

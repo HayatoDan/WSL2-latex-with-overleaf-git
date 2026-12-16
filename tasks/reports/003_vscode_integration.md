@@ -1,8 +1,8 @@
 # Task 003 — VS Code 統合と最小構成の評価
 
-**Review。最終採用は GUI 試験の完了まで保留。**
+**Review。両配置の GUI 自動試験は合格。実際の画面操作を確認してから最終採用を判断する。**
 
-試験した範囲では、配置先にかかわらず、ユーザー設定の recipe から `wsl.exe` で呼べる小さなラッパーと、取得済み TeX Live の都度起動でビルドできる。配置 B（Windows NTFS と Git for Windows）を最初の評価候補とする。配置 A（WSL2 の Linux FS と WSL Git）は合成論文のビルドで速く、移行負担も小さい。どちらを標準にするかは保存から PDF 表示までの時間と SyncTeX の試験結果で決める。
+Windows NTFS のコンパイル性能は利用者が現時点で許容範囲と判断した。配置 B（Windows NTFS、Git for Windows、LaTeX Workshop のユーザー設定、最小限のビルドラッパー）を第一候補に維持する。配置 A（WSL2 の Linux FS と WSL Git）は GUI の比較対象とした。両配置ともユーザー設定の recipe から `wsl.exe` でラッパーを起動し、取得済み TeX Live で合成文書をビルドできた。
 
 - [タスク指示書](../003_vscode_integration.md)
 - [再現手順と GUI 試験](../poc/003/README.md)
@@ -15,9 +15,9 @@
 |---|---|
 | LaTeX Workshop の標準 Docker 機能 | 拡張の Windows 向け実装はカレントディレクトリをマウントに渡す。WSL Engine のパス変換、固定イメージ不在時の pull 禁止、network none、UID/GID、排他・中断処理を同梱実装だけで指定する設計を確認できなかった。静的比較 |
 | recipe → `wsl.exe` → Docker の直接実行 | 固定パス用の設定なら短くできる。任意フォルダーを開く構成では、Windows パス変換、root と cwd の分離、画像を含む読取専用の mount、出力用 mount、排他・片付けを recipe の引数だけに持たせると複雑になる。PoC の `wsl.exe` 呼び出しと静的比較から判断 |
-| recipe → `wsl.exe` → ラッパー | 第一候補。実 OS の `wsl.exe --distribution … --exec` からパス2個を渡し、NTFS ドライブと WSL UNC 変換を検証。VS Code による実際のプレースホルダー展開は未検証 |
+| recipe → `wsl.exe` → ラッパー | 第一候補。実 OS の `wsl.exe --distribution … --exec` からパス2個を渡し、NTFS ドライブと WSL UNC 変換を検証。両配置の VS Code から設定例のプレースホルダーを展開してビルド成功 |
 
-標準 Docker 機能は実験的な機能で、既定の同梱スクリプトに依存する。recipe には workspace と root 文書の値を別々の引数で渡す。設定例は `docker.enabled=false`、`onSave`、`build`、PDF viewer の `tab` を指定し、`%WORKSPACE_FOLDER%` と `%DOC_EXT_W32%` を展開する。Task 003 は単一フォルダーを対象とする。プロジェクト固有設定の優先関係、multi-root の範囲解決、magic root の解釈は実環境で確認する。[LaTeX Workshop の Docker 機能](https://github.com/James-Yu/LaTeX-Workshop/wiki/Install#using-docker) · [recipe 仕様](https://github.com/James-Yu/LaTeX-Workshop/wiki/Compile) · [同梱 Windows スクリプト](https://github.com/James-Yu/LaTeX-Workshop/blob/v10.20.1/scripts/latexmk.bat)
+標準 Docker 機能は実験的な機能で、既定の同梱スクリプトに依存する。recipe には workspace と root 文書の値を別々の引数で渡す。設定例は `docker.enabled=false`、`onSave`、`build`、PDF viewer の `tab` を指定し、`%WORKSPACE_FOLDER%` と `%DOC_EXT_W32%` を展開する。Task 003 は単一フォルダーを対象とする。合成文書の子ファイルを保存すると `doc/main.tex` がビルドされた。プロジェクト固有設定の優先関係と multi-root の範囲解決は未検証。[LaTeX Workshop の Docker 機能](https://github.com/James-Yu/LaTeX-Workshop/wiki/Install#using-docker) · [recipe 仕様](https://github.com/James-Yu/LaTeX-Workshop/wiki/Compile) · [同梱 Windows スクリプト](https://github.com/James-Yu/LaTeX-Workshop/blob/v10.20.1/scripts/latexmk.bat)
 
 PoC は試験領域の2つの親に限定し、その直下のフォルダーを動的に受け付ける。プロジェクトごとの登録や workspace ファイルの生成はない。root 文書の親を cwd とし、プロジェクト全体を `/work` にマウントする。root の親に rc がなければ、プロジェクト根の rc を明示する。既存 rc によるエンジン選択と親階層の画像を確認した。一般利用向けの最小構成にも「開いているフォルダーと root の実体が一致すること」「フォルダーの外をマウントしないこと」を引き継ぐ。
 
@@ -37,12 +37,24 @@ A・B とも Bash を介さず `wsl.exe` から試験用 Python ラッパーを�
 
 ## VS Code と SyncTeX
 
-**未検証。** 開発用の専用 user-data-dir / extensions-dir を作り、LaTeX Workshop 10.20.1 をコピーした。A・B とも Windows の VS Code を起動したところ、共有インストールの更新ロックを約30秒待って終了した。テストランナーの結果ファイルは生成されなかった。初回は起動元の Electron の環境変数により CLI 引数が拒否されたため、子プロセスだけでその変数を除去して再試行した。更新ロックは共有インストールに属し、その処理の完了後に隔離起動を再試行する。[VS Code のコマンドラインと専用データ領域](https://code.visualstudio.com/docs/configure/command-line) · [拡張テストランナー](https://code.visualstudio.com/api/working-with-extensions/testing-extension)
+初回は共有インストールの更新ロックを約30秒待って終了した。今回の再試行では、専用の `user-data-dir` と `extensions-dir` を使って Windows 版 VS Code 1.151.0 が起動し、コピーした LaTeX Workshop 10.20.1 が Windows のローカル拡張ホストで有効になった。B を先に試験し、同じ隔離プロファイルで A を比較した。[VS Code のコマンドラインと専用データ領域](https://code.visualstudio.com/docs/configure/command-line) · [拡張テストランナー](https://code.visualstudio.com/api/working-with-extensions/testing-extension)
 
-保存・手動ビルド、PDF タブ・更新、ルート探索、同名の子、複数ウィンドウ、連続保存、エラー行へのジャンプ、停止コマンド、古い PDF と SyncTeX の扱いは GUI で未検証。試験手順と、実際の拡張ホスト内での部分的な自動試験を用意した。
+| 自動試験 | B（NTFS） | A（WSL2 UNC） |
+|---|---|---|
+| 手動ビルドと PDF タブ | 合格 | 合格 |
+| 子ファイルの保存で自動ビルド、PDF の更新時刻とタブの再読込通知 | 合格 | 合格 |
+| 連続保存後の PDF に最後の文言が含まれること | 合格 | 合格 |
+| SyncTeX の順方向座標、逆方向の照合とソースのエディタ位置 | 合格。通常の子、同名の別の子、日本語・空白・括弧入りの子の各2行目 | 同じ3ファイルで合格 |
+| 子ファイルのエラー診断と修正後の復旧 | 合格。子ファイルの2行目に診断。修正を保存すると診断が消え、同期情報を再生成 | 同条件で合格 |
+| 試験したエラー時の PDF と SyncTeX | 直前の PDF は同じバイト列を保持し、失敗ビルドの同期ファイルは削除 | 同条件で合格 |
 
-- SyncTeX は生のファイルを保った。入力は `/work/doc/./parts/detail.tex`、`/work/doc/./parts/other/detail.tex` 等。日本語ファイルは pLaTeX が EUC-JP、残る3エンジンが UTF-8 だった。読取側の既定の相対解決では `/work` と Windows フォルダーの対応が課題となる。順方向と逆方向を元のファイルで試し、設定やコンパイル時の指定で解決できるか確かめる。追加処理が必要なら PDF 基準の相対パスで同名の子を区別し、文字コード・バイトオフセット・古い世代の破棄を検証する。変換は実装していない。[SyncTeX のビューア設定](https://github.com/James-Yu/LaTeX-Workshop/wiki/View)
-- `.fls` の cwd は `PWD /work/doc`。入力に `./parts/detail.tex` と `../plot.png` がある。`.log` も子と画像の相対名を含む。root の親を基準にした診断と依存追跡を確認し、`/work` が出る場合は相対化またはルート対応が必要。失敗後の古い同期情報は実ビューアで検証する。
+- 試験ランナーの初回エラーは、Windows のパス表記の違いで読み込み済みの LaTeX Workshop と別の内部モジュールが参照されたために生じた。読み込み済みのエントリポイントから参照するように直した。
+- 変換前の NTFS 試験では、同期ファイルの入力参照が `/work/doc/./parts/detail.tex` などのコンテナ内パスだったため、LaTeX Workshop は3件とも順方向の座標を求められなかった。照合に失敗したため逆方向の開始座標も得られなかった。PoC のラッパーは成功時に `/work/` 配下の入力参照を PDF 基準の相対パスに置換し、SyncTeX のアンカー間のバイト数を再計算する。UTF-8 と EUC-JP の合成バイト列で文字コードの保持、オフセットと再適用時の不変性を確認した。Windows 実機での再試験は pdfLaTeX を対象とした。[SyncTeX ファイル形式](https://manpages.ubuntu.com/manpages/noble/man5/synctex.5.html)
+- エラー試験では `-halt-on-error` 追加前にエラー時の PDF が直前のものから変化した。追加後は今回の子ファイルのエラーで以前の PDF を維持し、ラッパーは失敗したコンパイルの同期ファイルを削除した。エラーの位置やエンジンが異なる場合の PDF の保持は未検証。
+- WSL2 で失敗直後に修正を保存した際、LaTeX Workshop が既定の1,000 ms 間隔により自動ビルドを抑止した。専用プロファイルの `latex-workshop.latex.autoBuild.interval` を `0` に変更し、両配置で修正後のビルドと連続保存の最終文言を確認した。
+- `.fls` の作業ディレクトリは `PWD /work/doc`、入力は `./parts/detail.tex` や `../plot.png` だった。今回は子を保存してのルート判定と、子ファイルに紐づくログ診断を実機で確認した。依存ファイル全般の変更検出は未検証。
+- 実際の PDF の表示位置、Ctrl+クリックによる逆方向ジャンプ、Problems の項目をクリックしたときの遷移は手動確認待ち。自動試験は座標・エディタ位置・診断のファイルと行を確認した。複数ウィンドウと LaTeX Workshop の停止コマンドも未検証。[手動試験手順](../poc/003/README.md#gui-試験)
+
 - コンパイルを開始する前に Docker への接続やイメージを確認するのはラッパー。起動や通常の編集に Git 認証の処理は組み込んでいない。NTFS 上のソースと PDF は Windows 側に残るため、WSL が利用できない状況でも読む構成をとれる。共有ホストの停止や回線切断を伴う試験はせず、VS Code の更新通知、実際の WSL 不可・Docker 不可時の PDF タブは未検証。
 
 ## A・B の性能比較
@@ -60,13 +72,22 @@ A・B とも Bash を介さず `wsl.exe` から試験用 Python ラッパーを�
 
 Task 002 の参考値は WSL 内の1行変更で 0.499 秒、無処理 run が 0.182 秒。起点、文書規模、ラッパーが異なるため単純な差は意味しない。Task 003 の12章で B の1行変更が約0.82秒遅いことは、保存のたびに感じる可能性がある。ストレージ境界の影響は候補だが、原因ごとの計測はしていない。LuaLaTeX は補助ファイルなしの単発で A 約14.7秒、B 約17.0秒。後の無変更実行は両配置で1秒未満だった。一時フォントキャッシュの寄与と実際の頻繁な編集時の影響は未分離。常駐化は比較対象から外した。
 
-保存→開始、開始→終了を拡張から見た時間、終了→PDF 更新、保存→更新の測定は GUI 未起動のため未測定。上表を保存から画面更新までの時間として使わない。
+追加試験では CLI 計測を再実行せず、両配置で pdfLaTeX の合成文書を予熱後に1回ずつ保存した。保存 API の呼び出し直前から LaTeX Workshop の自動ビルド開始通知、ビルド完了イベント、PDF ページ読込イベントまでを同じ単調時計で観測した。開始通知は拡張側のイベント時刻であり、コンパイルプロセスの起動時刻の直接計測はしていない。単位は ms。
+
+| 区間 | B（NTFS） | A（WSL2） |
+|---|---:|---:|
+| 保存 → 自動ビルド開始通知 | 21 | 46 |
+| 開始通知 → ビルド完了 | 1,594 | 830 |
+| ビルド完了 → PDF ページ読込 | 89 | 96 |
+| 保存 → PDF ページ読込 | 1,704 | 972 |
+
+各配置1回の参考値。中央値と p95、および画面上で更新を目視できるまでの時間は未計測。
 
 ## 配置、Git、既存 CLI
 
 B は Windows のファイル操作、ローカル VS Code、Git for Windows が同一のファイル空間にある。日常利用でファイル一覧と編集を一つの環境にまとめやすく、WSL をコンパイル時のみに使える。GitHub、Overleaf は既存の同期先を正として明示操作で同期する案。今回確認したのは remote なしでのローカル Git。認証、GitHub と Overleaf の実同期、VS Code の Source Control、大小文字のみが異なる名前、symlink と実行ビットは未検証。LF を保つ方針をプロジェクト属性で確認し、既存の作業ツリーに Windows Git と WSL Git を混用しない。認証は本人の利用する Git for Windows の credential 管理に委ね、ラッパーは扱わない。
 
-A は既存の Linux 権限と Git 環境を維持し、合成論文の比較で速かった。UNC 経由の動作とローカル拡張での root 検出は未確認。同期は WSL Git に統一する。既存プロジェクトを動かす判断は保存時間と GUI の合格後とし、未送信コミット、未追跡の原稿、rc、イメージの固定値を含むバックアップと復元を合成文書で先に試す。
+A は既存の Linux 権限と Git 環境を維持し、合成論文の比較で速かった。UNC 経由でもローカル拡張で root を解決し、子ファイルの保存でビルドできた。同期は WSL Git に統一する。既存プロジェクトを動かす判断は保存時間と GUI の合格後とし、未送信コミット、未追跡の原稿、rc、イメージの固定値を含むバックアップと復元を合成文書で先に試す。
 
 | 既存機能 | 標準機能・最小実装での扱い |
 |---|---|
@@ -88,4 +109,4 @@ A は既存の Linux 権限と Git 環境を維持し、合成論文の比較で
 | 006 | 合成データで旧プロジェクトのバックアップ・コピー・設定引継ぎ・復旧を練習。移行が不要な場合は復旧手順を007に統合 |
 | 007〜009 | ユーザー操作を含む総合回帰、配布と復旧手順、別途承認を得た移行の順を維持 |
 
-変更範囲は Task 003 の指示・PoC・報告と進捗表。検証対象は独立した合成文書と専用コンテナに限定し、製品 CLI、Task 002、実論文、共有設定の変更はなかった。試験後は専用コンテナが0件であることを確認し、WSL・Windows 双方の試験領域を片付けた。再現手順で版を指定した再作成と後片付けも確認した。
+変更範囲は Task 003 の指示・PoC・報告と進捗表。検証対象は独立した合成文書と専用コンテナに限定し、製品 CLI、Task 002、実論文、共有設定の変更はなかった。初回検証では試験用コンテナが0件であることを確認し、WSL・Windows の試験領域を片付けた。追加試験では既存 PoC と合成文書を再利用し、手動確認のため専用プロファイルと合成文書を保持した。後片付けは両配置の試験ウィンドウを閉じてから再現手順に従う。
