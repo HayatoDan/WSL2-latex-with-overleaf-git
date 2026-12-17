@@ -6,11 +6,11 @@ Task 007 の Windows 版 Codex 試験では、WSL サービスへの接続時に
 
 ## VS Code で実際に使う設定を特定する
 
-1. 対象プロジェクトを開いているウィンドウでアクティブな VS Code プロファイルを確認する。コマンドパレットの **Preferences: Open User Settings (JSON)** で、そのウィンドウに対応するユーザー設定を開く。通常の既定プロファイル、名前付きプロファイル、専用 `--user-data-dir` では参照先が異なるため、パスを決め打ちしない。[VS Code のプロファイル](https://code.visualstudio.com/docs/configure/profiles)
+1. 通常の Windows 版 VS Code を使う場合は、Codex が `Join-Path $env:APPDATA 'Code\User\settings.json'` でユーザー設定を探す。内容は JSONC として扱う。名前付きプロファイルや専用 `--user-data-dir` を使用している場合は、対象ウィンドウの **Preferences: Open User Settings (JSON)** で有効な設定を確認する。[VS Code の設定ファイル](https://code.visualstudio.com/docs/configure/settings#_settings-file-locations) · [VS Code のプロファイル](https://code.visualstudio.com/docs/configure/profiles)
 2. **Preferences: Open Workspace Settings (JSON)** と対象フォルダーの設定を確認する。単一フォルダーでは `.vscode/settings.json`、保存したワークスペースでは `.code-workspace` の `settings`、複数フォルダーでは対象フォルダー固有の設定も確認する。通常はワークスペースやフォルダーがユーザー設定を上書きし、適用される言語別設定や管理ポリシーも有効値に影響する。recipe と tool の配列は、設定画面で確認した各キーの有効値を使う。[VS Code の設定と優先順位](https://code.visualstudio.com/docs/configure/settings) · [複数フォルダーの設定](https://code.visualstudio.com/docs/editing/workspaces/multi-root-workspaces)
 3. LaTeX Workshop で実際に選んだ recipe を確認する。明示選択や前回の recipe を使う設定があり、常に一覧の先頭とは限らない。既に GUI でビルドした場合は **Output: LaTeX Workshop** の選択 recipe、tool、ルート文書、作業ディレクトリを照合する。ルートは子ファイルからのルート指定や読み込み関係も考慮する。[LaTeX Workshop のビルド設定](https://github.com/James-Yu/LaTeX-Workshop/wiki/Compile)
 
-Codex には、有効な recipe 名と tool の `command`、`args`、必要な場合だけ `env` と作業ディレクトリを渡す。設定を読める場合も、設定に含まれる秘密やローカルの実行値を公開ファイルや報告書に出力しない。実際のプロファイルや外部ビルド指定、複数手順や未解決の変数がある場合は、そのまま単一 tool を選ばずユーザーに確認する。
+Codex は設定から、有効な recipe 名と tool の `command`、`args`、必要な場合は `env` と作業ディレクトリを取得する。通常のユーザー設定で運用する場合は、プロジェクトごとに設定ファイルの場所を伝える手順を省ける。設定を読める場合も、設定に含まれる秘密やローカルの実行値を公開ファイルや報告書に出力しない。実際のプロファイルや外部ビルド指定、複数手順や未解決の変数がある場合は、そのまま単一 tool を選ばずユーザーに確認する。
 
 ## 同じ tool を PowerShell から実行する
 

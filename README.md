@@ -34,7 +34,7 @@ NTFS 上の論文 → Windows 版 VS Code / LaTeX Workshop → WSL2 の Docker E
        --format '{{json .RepoDigests}}' 'texlive/texlive:<取得済みタグ>'
    ```
 
-4. Windows 版 VS Code の **Preferences: Open User Settings (JSON)** で、使用するプロファイルに [LaTeX Workshop の設定例](templates/vscode/latex-workshop.json) の各キーを取り込みます。WSL ディストリビューション名、ラッパーの WSL 側絶対パス、取得済みイメージの固定参照を実際の値に置き換えます。個人環境固有の値はプロファイル内に置きます。
+4. Windows 版 VS Code の **Preferences: Open User Settings (JSON)** で、既定プロファイルの通常のユーザー設定に [LaTeX Workshop の設定例](templates/vscode/latex-workshop.json) の各キーを取り込みます。WSL ディストリビューション名、ラッパーの WSL 側絶対パス、取得済みイメージの固定参照を実際の値に置き換えます。個人環境固有の値はユーザー設定だけに置きます。新規プロジェクトは通常のローカルウィンドウで開くと、この設定を引き継ぎます。
 5. 合成文書のフォルダーを Windows 版 VS Code のローカルウィンドウで開き、ルートの `.tex` に対して **LaTeX Workshop: Build LaTeX project** と **View LaTeX PDF** を実行します。子ファイルを保存し、ルート文書の隣の `build/` と PDF タブが更新されることを確認します。
 
 ## プロジェクトを作る・移す
@@ -51,7 +51,7 @@ GitHub を正とする場合は既存の GitHub remote と upstream を使用し
 
 ## Windows 版 Codex
 
-[論文用 AGENTS.md](templates/AGENTS.md) を論文リポジトリのルートに配置します。Windows 版 Codex で同じフォルダーを開き、対象の VS Code プロファイルで有効な recipe と tool を確認して同じラッパーを使います。Task 007 の試験では、Codex から WSL サービスに接続するときにサンドボックス外での実行許可が必要でした。[Windows 版 Codex の利用手順](docs/codex-windows.md)
+[論文用 AGENTS.md](templates/AGENTS.md) を論文リポジトリのルートに配置します。Windows 版 Codex で同じフォルダーを開き、Codex は `%APPDATA%\Code\User\settings.json` とワークスペースの設定を調べ、有効な recipe と tool から同じラッパーを使います。Task 007 の試験では、Codex から WSL サービスに接続するときにサンドボックス外での実行許可が必要でした。[Windows 版 Codex の利用手順](docs/codex-windows.md)
 
 ## トラブルシューティング
 

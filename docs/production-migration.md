@@ -8,7 +8,7 @@
 |---|---|
 | 実運用ラッパー | WSL2 の利用者領域に `~/.local/share/astex/releases/<release-id>/latex-build.py` を版ごとに配置する。レビュー・配布承認済みの版から `bin/latex-build.py` を通常ファイルとしてコピーし、配布元の参照と SHA-256 を照合する。LaTeX Workshop には展開済みの WSL 絶対パスを指定する。更新時は別の版のディレクトリに置いて動作確認後に設定を切り替え、直前版を保持する。 |
 | Windows の論文 | 最終配置は利用者と相談して確定する。候補として同期フォルダー外のローカル NTFS 上の作業領域を比較する。クラウド同期を希望する場合は、下記の判断条件を確認する。移行先が未作成であることを確認する。論文ごとに独立した Git 作業ツリーを置き、Git for Windows で操作する。 |
-| Windows 版 VS Code | **LaTeX** 専用プロファイルを作り、LaTeX Workshop を有効にする。そのプロファイルの **Preferences: Open User Settings (JSON)** に [設定例](../templates/vscode/latex-workshop.json) を取り込み、WSL の対象名、恒久ラッパーのパス、固定イメージ参照を設定する。論文を開いたウィンドウで使用中のプロファイルと設定の有効値を照合する。既存のワークスペース設定が古い recipe を上書きしていれば移行コピーで競合するキーだけを整理する。自動更新を抑止する場合は適用範囲を確認し、アプリ全体に及ぶ設定変更は別途承認を得る。[オフライン時の設定](offline-workflow.md#接続があるときの準備) |
+| Windows 版 VS Code | 既定プロファイルで LaTeX Workshop を有効にする。既存のユーザー設定との差分を確認し、バックアップ後に **Preferences: Open User Settings (JSON)** から [設定例](../templates/vscode/latex-workshop.json) を取り込み、WSL の対象名、恒久ラッパーのパス、固定イメージ参照を設定する。論文を開いたウィンドウで使用中のプロファイルと設定の有効値を照合する。既存のワークスペース設定が古い recipe を上書きしていれば移行コピーで競合するキーだけを整理する。自動更新を抑止する場合は適用範囲を確認し、アプリ全体に及ぶ設定変更は別途承認を得る。[オフライン時の設定](offline-workflow.md#接続があるときの準備) |
 | 既存環境 | 旧 Linux 作業ツリー、launcher、旧設定、Dev Container と旧イメージを保持する。切り戻しに使う版と起動方法を手元で記録する。 |
 
 ラッパーや論文の実運用パスを開発 worktree に結び付けない。設定値と承認済みイメージの固定参照は端末の運用設定に置き、論文や公開リポジトリには記載しない。
@@ -46,7 +46,7 @@ Git はリポジトリのクラウド同期について、ファイル単位の�
 
 ## Windows 版 Codex
 
-Windows 版 ChatGPT アプリの Codex で移行先と同じフォルダーをローカルで開く。既存の指示書と [論文用 AGENTS.md](../templates/AGENTS.md) を必要箇所だけ統合する。アクティブな LaTeX プロファイルとワークスペースで有効な recipe を確認し、同じ tool で編集・ビルド・PDF 確認を行う。WSL サービスへの接続制限が出た場合はその呼び出しに限って実行許可を確認する。実行環境やルートが不明な場合はユーザーに確認する。[Windows 版 Codex の利用手順](codex-windows.md)
+Windows 版 ChatGPT アプリの Codex で移行先と同じフォルダーをローカルで開く。既存の指示書と [論文用 AGENTS.md](../templates/AGENTS.md) を必要箇所だけ統合する。通常のユーザー設定とワークスペースで有効な recipe を確認し、同じ tool で編集・ビルド・PDF 確認を行う。WSL サービスへの接続制限が出た場合はその呼び出しに限って実行許可を確認する。実行環境やルートが不明な場合はユーザーに確認する。[Windows 版 Codex の利用手順](codex-windows.md)
 
 ## 完全オフライン受入
 
