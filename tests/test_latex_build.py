@@ -1,6 +1,7 @@
 import csv
 import gzip
 import importlib.util
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -43,6 +44,49 @@ class LatexBuildTests(unittest.TestCase):
             root.touch()
             with self.assertRaisesRegex(ValueError, "inside"):
                 wrapper.build("texlive/texlive@sha256:" + "0" * 64, folder, root)
+
+    def test_cache_is_scoped_by_project_and_image(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(wrapper.os.environ, {"XDG_CACHE_HOME": tmp}):
+            a = wrapper.cache_directory(Path("/project-a"), "sha256:" + "1" * 64)
+            self.assertEqual(a, wrapper.cache_directory(Path("/project-a"), "sha256:" + "1" * 64))
+            self.assertNotEqual(a, wrapper.cache_directory(Path("/project-b"), "sha256:" + "1" * 64))
+            self.assertNotEqual(a, wrapper.cache_directory(Path("/project-a"), "sha256:" + "2" * 64))
+            self.assertEqual(a.stat().st_mode & 0o777, 0o700)
+
+    def test_reject_cache_on_windows_filesystem(self):
+        mounts = "1 0 0:1 / / rw - ext4 device rw\n2 1 0:2 / /mnt/c rw - 9p drvfs rw\n"
+        with patch.dict(wrapper.os.environ, {"XDG_CACHE_HOME": "/mnt/c/cache"}), \
+                patch.object(Path, "read_text", return_value=mounts):
+            with self.assertRaisesRegex(ValueError, "Linux filesystem"):
+                wrapper.cache_directory(Path("/project"), "sha256:" + "1" * 64)
+
+    def test_reject_cache_inside_project(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(wrapper.os.environ, {"XDG_CACHE_HOME": tmp}):
+            with self.assertRaisesRegex(ValueError, "outside the project"):
+                wrapper.cache_directory(Path(tmp), "sha256:" + "1" * 64)
+
+    def test_run_uses_resolved_id_and_only_texlive_cache_is_persistent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            root = folder / "main.tex"
+            root.touch()
+            image_id = "sha256:" + "a" * 64
+            metadata = {"Id": image_id, "Config": {"Volumes": None}}
+            inspected = subprocess.CompletedProcess([], 0, json.dumps(metadata))
+            with patch.object(wrapper.subprocess, "run", return_value=inspected), \
+                    patch.object(wrapper, "cache_directory", return_value=Path("/linux/cache")) as cache, \
+                    patch.object(wrapper, "run_container", return_value=0) as run:
+                self.assertEqual(wrapper.compile_project("repository@sha256:" + "1" * 64, folder, root), 0)
+            cache.assert_called_once_with(folder, image_id)
+            args = run.call_args.args[0]
+            self.assertIn(image_id, args)
+            self.assertIn("TEXMFVAR=/texlive-cache", args)
+            self.assertIn("TEXMFCACHE=/texlive-cache", args)
+            self.assertIn("HOME=/tmp", args)
+            self.assertIn("--pull=never", args)
+            self.assertEqual(args[args.index("--network") + 1], "none")
+            self.assertIn(wrapper.bind_mount(folder, Path("/work"), readonly=True), args)
+            self.assertIn(wrapper.bind_mount(Path("/linux/cache"), Path("/texlive-cache")), args)
 
     def test_synctex_preserves_native_filename_bytes_and_anchor_offsets(self):
         with tempfile.TemporaryDirectory() as tmp:

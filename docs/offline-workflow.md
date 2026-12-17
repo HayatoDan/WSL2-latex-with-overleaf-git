@@ -54,3 +54,11 @@ tag='texlive/texlive:<existing-tag>'
 復元先のプラットフォームと Docker のストア形式を確認する。タグが競合する作業環境では、まず独立した Docker ストアで復元結果を確認する。`sha256sum -c texlive.tar.sha256` が成功したら `docker image load --input texlive.tar` を実行する。復元後、固定参照が解決できて記録した ID とプラットフォームを照合できれば、元の設定を使う。
 
 ストアやアーカイブによっては、内容が復元されても元のリポジトリダイジェストが名前として解決できない。その場合は復元したタグの `.Id` とプラットフォームを記録と比較する。**両方が一致したときだけ** LaTeX Workshop のイメージ引数に完全な `sha256:<local-image-id>` を設定し、その ID でローカルのビルドを確認する。照合できない場合は、対応するストアで復元を確認するか、接続回復後に元の固定参照を再取得する。[docker image load](https://docs.docker.com/reference/cli/docker/image/load/) · [Docker のイメージストア](https://docs.docker.com/engine/storage/containerd/)
+
+## TeX Live のキャッシュ
+
+開発版ラッパーは、全エンジンで `TEXMFVAR` と `TEXMFCACHE` を同じ `/texlive-cache` に向ける。このディレクトリだけを WSL の Linux ファイルシステムに保存する。既定の保存先は `~/.cache/astex/texlive-v1/<image-id>/<project-key>/`。WSL 側で `XDG_CACHE_HOME` を指定した場合は、その下の `astex/texlive-v1/` を使う。相対パスや Windows／ネットワーク側のファイルシステムへの設定はエラーになる。HOME と TeX の設定ファイル領域はコンテナの一時領域を使う。[TeX Live のキャッシュ変数](https://texdoc.org/serve/texlive/1)
+
+キャッシュは Docker が返す完全なイメージ ID と、開いているプロジェクトの絶対パスから得たキーで分ける。イメージを切り替えると別領域を使い、旧イメージへ戻す場合はその領域を再利用する。異なるプロジェクトは領域を共有せず、同じプロジェクトのビルドは既存の排他処理で直列に扱う。通常のフォント・ソースの変更時は TeX Live 側の更新判定を使う。
+
+キャッシュは再生成可能なデータなのでバックアップの必須対象には含めない。問題が発生したときは、そのプロジェクトのビルドを終了し、対応するプロジェクトキーのディレクトリだけを退避して再ビルドする。新しいラッパーやプロジェクト移動後の初回には、キャッシュ作成時間がかかる。不要になった旧イメージや旧プロジェクトのキャッシュは、使われていないことを確認して個別に片付ける。

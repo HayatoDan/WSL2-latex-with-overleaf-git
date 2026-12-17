@@ -2,6 +2,7 @@
 import csv
 import fcntl
 import gzip
+import hashlib
 import io
 import json
 import os
@@ -38,6 +39,28 @@ def bind_mount(source, target, *, readonly=False):
     spec = io.StringIO()
     csv.writer(spec).writerow(fields)
     return spec.getvalue().removesuffix("\r\n")
+
+
+def cache_directory(folder, image_id):
+    base = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
+    if not base.is_absolute():
+        raise ValueError("XDG_CACHE_HOME must be an absolute Linux path")
+    base = base.resolve()
+    mounts = []
+    for line in Path("/proc/self/mountinfo").read_text().splitlines():
+        fields, details = line.split(" - ", 1)
+        mount = re.sub(r"\\([0-7]{3})", lambda m: chr(int(m[1], 8)), fields.split()[4])
+        if base.is_relative_to(mount):
+            mounts.append((len(mount), details.split()[0]))
+    filesystem = max(mounts, default=(0, ""))[1]
+    if filesystem not in {"ext2", "ext3", "ext4", "btrfs", "xfs", "f2fs", "zfs"}:
+        raise ValueError("TeX Live cache must be on a persistent Linux filesystem")
+    key = hashlib.sha256(os.fsencode(folder)).hexdigest()
+    cache = base / "astex" / "texlive-v1" / image_id.removeprefix("sha256:") / key
+    if cache.is_relative_to(folder) or cache.resolve() != cache:
+        raise ValueError("TeX Live cache must be outside the project and use real directories")
+    cache.mkdir(parents=True, exist_ok=True, mode=0o700)
+    return cache
 
 
 def rewrite_synctex(sync, pdf_dir):
@@ -125,7 +148,7 @@ def build(image, folder, root):
 
 def compile_project(image, folder, root):
     try:
-        info = subprocess.run(DOCKER + ["image", "inspect", "--format", "{{json .Config.Volumes}}", image],
+        info = subprocess.run(DOCKER + ["image", "inspect", "--format", "{{json .}}", image],
                               capture_output=True, text=True, timeout=15)
     except subprocess.TimeoutExpired as error:
         raise ValueError("local Docker Engine did not respond") from error
@@ -138,8 +161,13 @@ def compile_project(image, folder, root):
         if engine.returncode:
             raise ValueError("local Docker Engine is unavailable; check the service and socket access")
         raise ValueError("pinned image is unavailable locally; restore it before rebuilding")
-    if json.loads(info.stdout):
+    metadata = json.loads(info.stdout)
+    if metadata["Config"].get("Volumes"):
         raise ValueError("the pinned image declares Docker volumes")
+    image_id = metadata["Id"]
+    if not re.fullmatch(r"sha256:[a-f0-9]{64}", image_id):
+        raise ValueError("local Docker Engine returned an invalid image ID")
+    cache = cache_directory(folder, image_id)
 
     output = root.parent / "build"
     if output.is_symlink() or (output.exists() and not output.is_dir()):
@@ -164,11 +192,13 @@ def compile_project(image, folder, root):
         "--user", f"{os.getuid()}:{os.getgid()}",
         "--security-opt", "no-new-privileges", "--cap-drop", "ALL",
         "--tmpfs", "/tmp:rw,nosuid,nodev,mode=1777",
-        "-e", "HOME=/tmp", "-e", "XDG_CACHE_HOME=/tmp/cache", "-e", "TEXMFVAR=/tmp/texmf-var",
+        "-e", "HOME=/tmp", "-e", "XDG_CACHE_HOME=/tmp/cache",
+        "-e", "TEXMFVAR=/texlive-cache", "-e", "TEXMFCACHE=/texlive-cache",
         "-e", "LC_ALL=C.UTF-8",
         "--mount", bind_mount(folder, CONTAINER_PROJECT, readonly=True),
         "--mount", bind_mount(output, cwd / "build"),
-        "-w", str(cwd), "--entrypoint", "latexmk", image, *args,
+        "--mount", bind_mount(cache, Path("/texlive-cache")),
+        "-w", str(cwd), "--entrypoint", "latexmk", image_id, *args,
     ])
     if result:
         sync.unlink(missing_ok=True)
