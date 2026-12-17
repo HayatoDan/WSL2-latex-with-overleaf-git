@@ -1,6 +1,6 @@
 # Task 006 — Project Migration
 
-**Review。** 合成プロジェクトを Linux から Windows NTFS へ複製し、Git の状態保持、隔離 VS Code での設定確認、PowerShell によるビルド、切り戻しを検証した。
+**Done。** 合成プロジェクトを Linux から Windows NTFS へ複製し、Git の状態保持、隔離 VS Code での設定確認、PowerShell によるビルド、切り戻しを検証した。
 
 | 項目 | 結果 |
 |---|---|

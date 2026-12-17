@@ -15,7 +15,7 @@ async function until(predicate, name, timeout = 20000) {
     throw new Error('Timeout: ' + name)
 }
 
-exports.run = async function () {
+exports.run = async function ({ checkStop = true } = {}) {
     const dir = vscode.workspace.workspaceFolders[0].uri
     const file = (...parts) => vscode.Uri.joinPath(dir, ...parts)
     const root = file('doc', 'main.tex')
@@ -102,6 +102,7 @@ exports.run = async function () {
 
         const errorEditor = await vscode.window.showTextDocument(child)
         const invalid = '\\UndefinedStandalone '
+        const beforeRecovery = builds
         const errors = () => vscode.languages.getDiagnostics(child).filter(d =>
             d.severity === vscode.DiagnosticSeverity.Error)
         assert(await errorEditor.edit(edit => edit.insert(new vscode.Position(1, 0), invalid)))
@@ -113,21 +114,24 @@ exports.run = async function () {
             assert(await errorEditor.edit(edit => edit.delete(new vscode.Range(1, 0, 1, invalid.length))))
             assert(await errorEditor.document.save())
         }
-        await until(() => !errors().length && fs.existsSync(sync.fsPath), 'recovery build', 60000)
+        await until(() => builds > beforeRecovery && !executor.running &&
+            !errors().length && fs.existsSync(sync.fsPath), 'recovery build', 60000)
         result.errorRecovery = true
 
-        fs.writeFileSync(pause.fsPath, '')
-        try {
-            const activeBuild = vscode.commands.executeCommand('latex-workshop.build')
-            await until(() => fs.existsSync(ready.fsPath), 'slow build reached container', 30000)
-            await vscode.commands.executeCommand('latex-workshop.kill')
-            await activeBuild
-        } finally {
-            fs.rmSync(pause.fsPath, { force: true })
+        if (checkStop) {
+            fs.writeFileSync(pause.fsPath, '')
+            try {
+                const activeBuild = vscode.commands.executeCommand('latex-workshop.build')
+                await until(() => fs.existsSync(ready.fsPath), 'slow build reached container', 30000)
+                await vscode.commands.executeCommand('latex-workshop.kill')
+                await activeBuild
+            } finally {
+                fs.rmSync(pause.fsPath, { force: true })
+            }
+            assert(!fs.existsSync(done.fsPath), 'cancelled latexmk ran to completion')
+            // The launcher also checks the Docker Engine for residual containers.
+            result.stopCommand = true
         }
-        assert(!fs.existsSync(done.fsPath), 'cancelled latexmk ran to completion')
-        // The launcher also checks the Docker Engine for residual containers.
-        result.stopCommand = true
     } catch (error) {
         result.failure = String(error.message).replaceAll(dir.fsPath, '<fixture>')
     } finally {
