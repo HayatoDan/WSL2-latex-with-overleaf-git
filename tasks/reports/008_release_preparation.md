@@ -1,6 +1,6 @@
 # Task 008 — Release Preparation
 
-**Review。** README を採用構成に合わせ、新規利用者が初回セットアップから初回ビルドまで実行できるようにした。既存プロジェクトの移行、オフライン運用、Windows 版 Codex、バックアップと復旧は詳細文書へまとめた。利用者による手動 GUI と Windows 版 Codex の結果は [Task 007 報告書](007_integration_test.md) に反映し、Task 007 を Done に更新した。
+**Done。** README を採用構成に合わせ、新規利用者が初回セットアップから初回ビルドまで実行できるようにした。既存プロジェクトの移行、オフライン運用、Windows 版 Codex、バックアップと復旧は詳細文書へまとめた。利用者による手動 GUI と Windows 版 Codex の結果は [Task 007 報告書](007_integration_test.md) に反映し、Task 007 を Done に更新した。
 
 ## 構成と切り替え
 
