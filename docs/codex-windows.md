@@ -2,6 +2,8 @@
 
 Windows 版 ChatGPT アプリの Codex で、Windows 版 VS Code と同じ NTFS 上のフォルダーをローカルプロジェクトとして開く。[論文用 AGENTS.md](../templates/AGENTS.md) をリポジトリのルートに置く。設定値や認証情報は AGENTS.md に転記しない。Codex が Windows 上で PowerShell と `wsl.exe` を利用できること、対象プロジェクトと設定を参照できることを確認する。実行環境が不明な場合やアクセスの許可が必要な場合は、ユーザーに確認する。
 
+Task 007 の Windows 版 Codex 試験では、WSL サービスへの接続時にサンドボックス外での実行許可が必要だった。同じ制限に当たった場合は、実際に使う tool と対象フォルダーを確認し、そのビルド呼び出しについてユーザーに実行許可を求める。[Task 007 の試験結果](../tasks/reports/007_integration_test.md#利用者による-windows-版-codex-の試験)
+
 ## VS Code で実際に使う設定を特定する
 
 1. 対象プロジェクトを開いているウィンドウでアクティブな VS Code プロファイルを確認する。コマンドパレットの **Preferences: Open User Settings (JSON)** で、そのウィンドウに対応するユーザー設定を開く。通常の既定プロファイル、名前付きプロファイル、専用 `--user-data-dir` では参照先が異なるため、パスを決め打ちしない。[VS Code のプロファイル](https://code.visualstudio.com/docs/configure/profiles)

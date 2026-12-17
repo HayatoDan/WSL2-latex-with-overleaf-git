@@ -26,8 +26,8 @@ Dev Container に依存しない LaTeX 環境を開発する．
 | 004 | Standalone Compile Wrapper | Done | 003        |
 | 005 | Offline Workflow       | Done | 004        |
 | 006 | Project Migration      | Done | 004, 005   |
-| 007 | Integration Test       | Review | 003-006    |
-| 008 | Release Preparation    | Planned | 007        |
+| 007 | Integration Test       | Done | 003-006    |
+| 008 | Release Preparation    | Review | 007        |
 | 009 | Production Migration   | Planned | 008        |
 
 ## Status definitions
