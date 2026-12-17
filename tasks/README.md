@@ -28,7 +28,7 @@ Dev Container に依存しない LaTeX 環境を開発する．
 | 006 | Project Migration      | Done | 004, 005   |
 | 007 | Integration Test       | Done | 003-006    |
 | 008 | Release Preparation    | Done | 007        |
-| 009 | Production Migration   | Review | 008        |
+| 009 | Production Migration   | In Progress | 008        |
 
 ## Status definitions
 
@@ -64,4 +64,4 @@ tasks/reports/NNN_task_name.md
 - Task 008 までは既存の論文執筆環境を変更しない．
 - Task 009 はユーザーによる明示的な承認を必須とする．
 - Task 005・006 の未検証事項は [Task 007 の引継ぎ](007_integration_test.md) を参照．
-- Task 009 の Review は [先行移行計画](../docs/production-migration.md) のレビューを指す。実行は承認待ち。
+- Task 009 は先行1件のコピー・恒久ラッパー配置・性能確認を実行中。[先行移行計画](../docs/production-migration.md) に従い、利用者の受入確認後に作業先を切り替える。
