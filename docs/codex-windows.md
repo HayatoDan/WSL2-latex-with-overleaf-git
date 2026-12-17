@@ -1,6 +1,6 @@
 # Windows 版 Codex で LaTeX を編集・ビルドする
 
-Windows 版 ChatGPT アプリの Codex で、Windows 版 VS Code と同じ NTFS 上のフォルダーをローカルプロジェクトとして開く。[論文用 AGENTS.md](../templates/AGENTS.md) をリポジトリのルートに置く。設定値や認証情報は AGENTS.md に転記しない。Codex が Windows 上で PowerShell と `wsl.exe` を利用できること、対象プロジェクトと設定を参照できることを確認する。実行環境が不明な場合やアクセスの許可が必要な場合は、ユーザーに確認する。
+Windows 版 ChatGPT アプリの Codex で、Windows 版 VS Code と同じ NTFS 上のフォルダーをローカルプロジェクトとして開く。指示を補足する場合は [論文用 AGENTS.md](../templates/AGENTS.md) をプロジェクトのルートへ手動で配置する。テンプレートの運用はプロジェクト単位とする。設定値や認証情報は AGENTS.md に転記しない。Codex が Windows 上で PowerShell と `wsl.exe` を利用できること、対象プロジェクトと設定を参照できることを確認する。実行環境が不明な場合やアクセスの許可が必要な場合は、ユーザーに確認する。
 
 Task 007 の Windows 版 Codex 試験では、WSL サービスへの接続時にサンドボックス外での実行許可が必要だった。同じ制限に当たった場合は、実際に使う tool と対象フォルダーを確認し、そのビルド呼び出しについてユーザーに実行許可を求める。[Task 007 の試験結果](../tasks/reports/007_integration_test.md#利用者による-windows-版-codex-の試験)
 

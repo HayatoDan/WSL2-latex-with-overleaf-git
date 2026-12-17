@@ -51,7 +51,7 @@ GitHub を正とする場合は既存の GitHub remote と upstream を使用し
 
 ## Windows 版 Codex
 
-[論文用 AGENTS.md](templates/AGENTS.md) を論文リポジトリのルートに配置します。Windows 版 Codex で同じフォルダーを開き、Codex は `%APPDATA%\Code\User\settings.json` とワークスペースの設定を調べ、有効な recipe と tool から同じラッパーを使います。Task 007 の試験では、Codex から WSL サービスに接続するときにサンドボックス外での実行許可が必要でした。[Windows 版 Codex の利用手順](docs/codex-windows.md)
+必要に応じて、[論文用 AGENTS.md](templates/AGENTS.md) を論文リポジトリのルートへ手動で配置します。Windows 版 Codex で同じフォルダーを開き、Codex は `%APPDATA%\Code\User\settings.json` とワークスペースの設定を調べ、有効な recipe と tool から同じラッパーを使います。Task 007 の試験では、Codex から WSL サービスに接続するときにサンドボックス外での実行許可が必要でした。[Windows 版 Codex の利用手順](docs/codex-windows.md)
 
 ## トラブルシューティング
 
