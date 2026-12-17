@@ -124,7 +124,7 @@ docker --host unix:///var/run/docker.sock image inspect \
 
 ### 5. Windows 版 VS Code のユーザー設定を登録する
 
-**Ubuntu（WSL）** で次のブロックをまとめて貼り付けます。プロンプトが出たら、直前に表示した固定参照を貼って Enter を押します。ディストリビューション名とラッパーのパスが入力済みの JSON が表示されます。Ubuntu を開き直していてもこのブロックを実行できます。
+**Ubuntu（WSL）の対話端末**で次のブロックをまとめて貼り付けます。入力を求められたら、直前に表示した固定参照の行をそのまま貼って Enter を押します。ディストリビューション名とラッパーのパスが入力済みの JSON が表示されます。Ubuntu を開き直していてもこのブロックを実行できます。
 
 ```bash
 python3 - <<'PY'
@@ -135,7 +135,9 @@ import re
 import subprocess
 
 repo = Path.home() / ".local/share/astex-source"
-image = input("TeX Live の固定参照を貼り付けて Enter: ").strip()
+with open("/dev/tty", encoding="utf-8") as terminal:
+    print("TeX Live の固定参照を貼り付けて Enter: ", end="", flush=True)
+    image = terminal.readline().strip()
 if not re.fullmatch(r"(?:[a-z0-9][a-z0-9._/:-]*@)?sha256:[a-f0-9]{64}", image):
     raise SystemExit("RepoDigest または照合済みの完全なイメージ ID を入力してください。")
 subprocess.run(["docker", "--host", "unix:///var/run/docker.sock",
