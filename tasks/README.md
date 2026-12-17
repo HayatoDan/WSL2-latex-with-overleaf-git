@@ -24,8 +24,8 @@ Dev Container に依存しない LaTeX 環境を開発する．
 | 002 | Docker Backend PoC     | Done    | 001        |
 | 003 | VS Code Integration and Minimal Architecture Selection | Done | 002        |
 | 004 | Standalone Compile Wrapper | Done | 003        |
-| 005 | Offline Workflow       | Review | 004        |
-| 006 | Project Migration      | Planned | 004, 005   |
+| 005 | Offline Workflow       | Done | 004        |
+| 006 | Project Migration      | Review | 004, 005   |
 | 007 | Integration Test       | Planned | 003-006    |
 | 008 | Release Preparation    | Planned | 007        |
 | 009 | Production Migration   | Planned | 008        |
@@ -63,3 +63,4 @@ tasks/reports/NNN_task_name.md
 - Task 003 で Windows NTFS，Git for Windows，Windows 版 VS Code と LaTeX Workshop，WSL2＋Docker によるコンパイルを正式採用した．
 - Task 008 までは既存の論文執筆環境を変更しない．
 - Task 009 はユーザーによる明示的な承認を必須とする．
+- Task 005・006 の未検証事項は [Task 007 の引継ぎ](007_integration_test.md) を参照．

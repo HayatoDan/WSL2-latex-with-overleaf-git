@@ -16,6 +16,8 @@ WSL2 + Docker + VS Code + Git を用いた LaTeX 執筆環境。
 
 接続不良時の執筆、Git の再同期、WSL2 と TeX Live イメージの復旧は [オフライン運用手順](docs/offline-workflow.md) を参照。
 
+既存プロジェクトのコピー・検証・切り戻しと新規作成は [プロジェクト移行手順](docs/project-migration.md)、Windows 版 Codex から同じ recipe を実行する方法は [Codex の利用手順](docs/codex-windows.md) を参照。
+
 ## 現行環境の手順
 
 各 LaTeX プロジェクトを Docker Dev Container 内で開くことで、ホスト側の TeX 環境に依存せず、再現可能な LaTeX 環境を構築する。

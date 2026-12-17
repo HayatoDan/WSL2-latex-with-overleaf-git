@@ -1,6 +1,6 @@
 # Task 005 — Offline Workflow
 
-**Review。** 通信失敗を模擬した Windows 版 VS Code で起動・保存・ビルドを確認し、Git とバックエンドの復旧を [オフライン運用手順](../../docs/offline-workflow.md) にまとめた。
+**Done。** 通信失敗を模擬した Windows 版 VS Code で起動・保存・ビルドを確認し、Git とバックエンドの復旧を [オフライン運用手順](../../docs/offline-workflow.md) にまとめた。
 
 | 項目 | 確認結果 |
 |---|---|
@@ -13,3 +13,5 @@
 専用 Docker Engine は非特権ユーザー名前空間で起動時に終了した。空の Docker ストアへの `docker image load` と、復元した Docker イメージでのコンパイルは未確認。試験済みの復元は専用 containerd ストアへの内容のインポートと照合である。バックアップ手順は元の RepoDigest とイメージ ID、プラットフォームを保存し、Docker で復元した後に照合するようにした。RepoDigest が解決できない場合は、照合済みの完全イメージ ID を使えるようにした。[docker image save](https://docs.docker.com/reference/cli/docker/image/save/) · [docker image load](https://docs.docker.com/reference/cli/docker/image/load/)
 
 ラッパーには、不達・応答タイムアウトとイメージ欠落の診断、および完全なローカルイメージ ID の受付を追加した。単体試験は既存分を含む21件が成功した。Task 003・004 の性能測定とエンジン全組合せの試験は再実施していない。共有 Engine、既存の論文、共有 VS Code 設定とホストのネットワーク設定は変更していない。
+
+未検証事項と再試験の条件は [Task 007 の引継ぎ](../007_integration_test.md) に記録した。
